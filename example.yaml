@@ -1,0 +1,18 @@
+# 复制到 Home Assistant 仪表盘的「手动配置」里，把实体 ID 换成你自己的
+type: custom:solar-water-heater-card
+title: 太阳能热水器
+
+# 水温：决定图上水的颜色，20°C 以下偏蓝，40°C 偏橙，70°C 以上偏红
+tank_temp: sensor.tank_temperature
+
+# 水位：0 到 100 的数字
+water_level: sensor.water_level
+
+# 上水阀：switch 或 binary_sensor 都行，on 表示正在上水
+water_fill: switch.water_fill_valve
+
+# 电加热：switch 或 binary_sensor 都行，on 表示正在加热
+heater: switch.water_heater
+
+# 今日集热量：不填这行就不显示
+energy_today: sensor.solar_energy_today
