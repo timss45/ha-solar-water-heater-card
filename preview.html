@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真空管太阳能热水器卡片预览</title>
+<style>
+  :root {
+    --card-background-color: #ffffff;
+    --primary-text-color: #212121;
+    --secondary-text-color: #757575;
+    --divider-color: #e0e0e0;
+    --primary-color: #03a9f4;
+    --ha-card-border-radius: 12px;
+    --app-bg: #f0f2f5;
+    --panel-bg: #ffffff;
+  }
+  body.dark {
+    --card-background-color: #1e1e1e;
+    --primary-text-color: #e8e8e8;
+    --secondary-text-color: #9e9e9e;
+    --divider-color: #414141;
+    --primary-color: #29b6f6;
+    --app-bg: #121212;
+    --panel-bg: #242424;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 20px 48px;
+    background: var(--app-bg);
+    color: var(--primary-text-color);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    transition: background .2s;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  .sub { font-size: 13px; color: var(--secondary-text-color); margin: 6px 0 0; }
+  button {
+    border: 1px solid var(--divider-color);
+    background: var(--panel-bg);
+    color: var(--primary-text-color);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--primary-color); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .slot { background: var(--panel-bg); border-radius: 12px; padding: 8px; }
+  .slot-label { font-size: 12px; color: var(--secondary-text-color); padding: 4px 8px 10px; }
+  .note { margin-top: 20px; font-size: 12px; color: var(--secondary-text-color); line-height: 1.8; }
+  code { background: rgba(127,127,127,.14); padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <div>
+      <h1>真空管太阳能热水器卡片预览</h1>
+      <p class="sub">左边上水中，右边电加热中。点数据可以打开实体详情。</p>
+    </div>
+    <button id="themeBtn">切换深色</button>
+  </div>
+
+  <div class="cards">
+    <div class="slot">
+      <div class="slot-label">状态一：上水中</div>
+      <solar-water-heater-card id="cardA"></solar-water-heater-card>
+    </div>
+    <div class="slot">
+      <div class="slot-label">状态二：电加热中</div>
+      <solar-water-heater-card id="cardB"></solar-water-heater-card>
+    </div>
+  </div>
+
+  <div class="note">
+    上面用的是演示数据，不是你家的真实设备。实际接入时把 <code>tank_temp</code> 这些换成自己的实体 ID，配置示例见 <code>example.yaml</code>。
+  </div>
+</div>
+
+<script src="./solar-water-heater-card.js"></script>
+<script>
+  function setup(id, config, states) {
+    const card = document.getElementById(id);
+    card.setConfig(config);
+    card.hass = { states };
+  }
+
+  setup('cardA', {
+    title: '太阳能热水器',
+    tank_temp: 'sensor.tank_temperature',
+    water_level: 'sensor.water_level',
+    water_fill: 'switch.water_fill_valve',
+    heater: 'switch.water_heater',
+    energy_today: 'sensor.solar_energy_today'
+  }, {
+    'sensor.tank_temperature': { state: '58', attributes: { unit_of_measurement: '°C' } },
+    'sensor.water_level': { state: '78', attributes: { unit_of_measurement: '%' } },
+    'sensor.solar_energy_today': { state: '4.86', attributes: { unit_of_measurement: 'kWh' } },
+    'switch.water_fill_valve': { state: 'on', attributes: {} },
+    'switch.water_heater': { state: 'off', attributes: {} }
+  });
+
+  setup('cardB', {
+    title: '阳台太阳能',
+    tank_temp: 'sensor.tank2_temperature',
+    water_level: 'sensor.water2_level',
+    water_fill: 'switch.water_fill_valve2',
+    heater: 'switch.water_heater2',
+    energy_today: 'sensor.solar_energy2_today'
+  }, {
+    'sensor.tank2_temperature': { state: '42', attributes: { unit_of_measurement: '°C' } },
+    'sensor.water2_level': { state: '35', attributes: { unit_of_measurement: '%' } },
+    'sensor.solar_energy2_today': { state: '1.2', attributes: { unit_of_measurement: 'kWh' } },
+    'switch.water_fill_valve2': { state: 'off', attributes: {} },
+    'switch.water_heater2': { state: 'on', attributes: {} }
+  });
+
+  const btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    btn.textContent = document.body.classList.contains('dark') ? '切换浅色' : '切换深色';
+  });
+
+  document.addEventListener('hass-more-info', (event) => {
+    console.log('打开实体详情:', event.detail.entityId);
+  });
+</script>
+</body>
+</html>
